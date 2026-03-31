@@ -1,0 +1,1874 @@
+/* ===================================================
+   Word Runner — Premium Typing Game
+   Cyber Training Simulator aesthetic
+   =================================================== */
+
+/* ─── Fullscreen Container ───────────────────── */
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #080c14; /* fallback, visible before images load */
+  font-family: var(--font-body);
+  overflow: hidden;
+  color: white;
+}
+
+/* Background Layers for Smooth Fading + subtle zoom animation */
+.bgLayer {
+  position: absolute;
+  inset: -5%; /* slightly oversized to allow zoom without white edges */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 1.5s ease-in-out;
+  z-index: 0;
+  animation: bgBreath 20s ease-in-out infinite alternate;
+}
+
+@keyframes bgBreath {
+  0%   { transform: scale(1)     translateX(0%)     translateY(0%); }
+  25%  { transform: scale(1.048) translateX(-1.2%)  translateY(0.6%); }
+  50%  { transform: scale(1.072) translateX(1.2%)   translateY(-0.6%); }
+  75%  { transform: scale(1.036) translateX(-0.6%)  translateY(1.2%); }
+  100% { transform: scale(1)     translateX(0%)     translateY(0%); }
+}
+
+/* Animated background grid */
+.fullscreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* above bgLayers */
+  background:
+    linear-gradient(rgba(6, 182, 212, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridScroll 20s linear infinite;
+  pointer-events: none;
+}
+
+.fullscreen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(ellipse at 60% 50%, transparent 60%, rgba(8, 12, 20, 0.15) 100%);
+  pointer-events: none;
+}
+
+@keyframes gridScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(60px); }
+}
+
+/* Combo tier background effects */
+.tier_normal {
+  opacity: 1;
+}
+
+.tier_glow::before {
+  background:
+    linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.tier_pulse {
+  animation: subtlePulse 2s ease-in-out infinite;
+}
+
+.tier_intense {
+  animation: subtlePulse 1s ease-in-out infinite;
+}
+
+.tier_intense::before {
+  background:
+    linear-gradient(rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(251, 191, 36, 0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridScroll 8s linear infinite;
+}
+
+@keyframes subtlePulse {
+  0%, 100% { box-shadow: inset 0 0 80px rgba(6, 182, 212, 0); }
+  50% { box-shadow: inset 0 0 80px rgba(6, 182, 212, 0.06); }
+}
+
+/* Screen effects */
+.shakeScreen {
+  animation: screenShake 300ms ease-out;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(1px); }
+}
+
+.wrongFlash::after {
+  background: radial-gradient(ellipse at 90% 50%, rgba(239, 68, 68, 0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 50% 50%, transparent 40%, #080c14 100%) !important;
+}
+
+/* ─── HUD ────────────────────────────────────── */
+.hud {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: rgba(8, 12, 20, 0.6);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+}
+
+.hudLeft, .hudRight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hudCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hudBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.hudBack:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.hudScore {
+  display: flex;
+  flex-direction: column;
+}
+
+.hudScoreValue {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: white;
+  text-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+  transition: all 0.2s;
+}
+
+.hudScoreLabel {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: rgba(6, 182, 212, 0.5);
+  text-transform: uppercase;
+}
+
+/* Combo display */
+.comboText {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: 0.05em;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.combo_normal {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+}
+
+.combo_glow {
+  color: #06B6D4;
+  text-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+}
+
+.combo_pulse {
+  color: #F59E0B;
+  text-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+  animation: comboPulse 0.8s ease-in-out infinite;
+}
+
+.combo_intense {
+  color: #F97316;
+  font-size: 1.375rem;
+  text-shadow: 0 0 30px rgba(249, 115, 22, 0.6), 0 0 60px rgba(249, 115, 22, 0.2);
+  animation: comboPulse 0.5s ease-in-out infinite;
+}
+
+@keyframes comboPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.hudPhase {
+  font-size: 0.625rem;
+  color: rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hudLives {
+  display: flex;
+  gap: 4px;
+}
+
+.heart {
+  font-size: 0.875rem;
+  transition: all 0.3s;
+}
+
+.heartEmpty {
+  opacity: 0.15;
+  filter: grayscale(1);
+}
+
+.muteButton {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+  margin-right: 16px;
+}
+
+.muteButton:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(6, 182, 212, 0.4);
+  color: #06B6D4;
+}
+
+.hudTimer {
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.05em;
+  min-width: 3rem;
+  text-align: right;
+}
+
+/* ─── Power-Up Tray ──────────────────────────── */
+.powerUpTray {
+  position: absolute;
+  top: 5rem;
+  right: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 20;
+  align-items: flex-end;
+}
+
+.powerUpBadge {
+  background: rgba(6, 182, 212, 0.1);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  color: #06B6D4;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInRight {
+  0% { transform: translateX(20px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* ─── Session Progress Bar ───────────────────── */
+.sessionBar {
+  position: relative;
+  z-index: 15;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sessionFill {
+  height: 100%;
+  background: linear-gradient(90deg, #06B6D4, #0EA5E9);
+  transition: width 1s linear;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+}
+
+.phaseMark {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ─── NEW HIGH-FIDELITY BACKGROUND SYSTEM ──────── */
+.environment {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1; /* Below gameplay, below HUD */
+  pointer-events: none;
+}
+
+.bgBase {
+  display: none; /* replaced by phase bgLayer images */
+}
+
+.bgGrid {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+  transform: perspective(500px) rotateX(60deg) translateY(100px) scale(3);
+  transform-origin: bottom center;
+  animation: gridBreathe 8s ease-in-out infinite alternate;
+}
+
+@keyframes gridBreathe {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.bgFlowLanes {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 9vh,
+    rgba(56, 189, 248, 0.03) 9.1vh,
+    rgba(56, 189, 248, 0.03) 9.3vh,
+    transparent 9.4vh,
+    transparent 10vh
+  );
+  mask-image: linear-gradient(to right, transparent 0%, black 15%, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 80%, transparent 100%);
+}
+
+.bgFlowLanes::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.08) 50%, transparent);
+  background-size: 200% 100%;
+  animation: flowScan 3s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes flowScan {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ─── Game Lane ──────────────────────────────── */
+.gameLane {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  overflow: hidden;
+  /* Glowing track */
+  background:
+    linear-gradient(transparent 40%, rgba(6, 182, 212, 0.02) 48%, rgba(6, 182, 212, 0.04) 50%, rgba(6, 182, 212, 0.02) 52%, transparent 60%);
+}
+
+/* Danger zone — right side glow */
+.dangerZone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 5%;
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.08));
+  border-left: 2px solid rgba(239, 68, 68, 0.15);
+  animation: dangerPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes dangerPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ─── Moving Words ───────────────────────────── */
+.movingWord {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 1px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  /* Strong dark backdrop for contrast against any background */
+  background: rgba(4, 8, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 0.3s, background 0.3s;
+  animation: wordSpawn 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.wordActive {
+  background: rgba(4, 8, 18, 0.88);
+  border-color: rgba(6, 182, 212, 0.45);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.7), 0 0 20px rgba(6, 182, 212, 0.15), inset 0 1px 0 rgba(6,182,212,0.1);
+}
+
+/* Critical zone: heartbeat pulse when word > 75% screen */
+.wordCritical {
+  border-color: rgba(239, 68, 68, 0.7) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  animation: wordSpawn 400ms cubic-bezier(0.16, 1, 0.3, 1) both, criticalHeartbeat 0.6s ease-in-out infinite !important;
+  z-index: 15;
+}
+
+@keyframes criticalHeartbeat {
+  0%   { transform: translateY(-50%) scale(1);    box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+  15%  { transform: translateY(-50%) scale(1.08); box-shadow: 0 0 30px rgba(239, 68, 68, 0.8); }
+  30%  { transform: translateY(-50%) scale(1);    box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+  45%  { transform: translateY(-50%) scale(1.05); box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
+  60%  { transform: translateY(-50%) scale(1);    box-shadow: 0 0 8px  rgba(239, 68, 68, 0.2); }
+  100% { transform: translateY(-50%) scale(1);    box-shadow: 0 0 8px  rgba(239, 68, 68, 0.2); }
+}
+
+@keyframes wordSpawn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-20px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
+/* ─── Letters ────────────────────────────────── */
+.letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  height: 4.5rem;
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.letterCurrent {
+  color: white;
+  background: rgba(6, 182, 212, 0.15);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.15);
+  animation: letterPulse 1s ease-in-out infinite;
+}
+
+@keyframes letterPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(6, 182, 212, 0.1); }
+  50% { box-shadow: 0 0 16px rgba(6, 182, 212, 0.25); }
+}
+
+.letterTyped {
+  width: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── BONUS LETTER SYSTEM ─────────────────────── */
+.letterSpecial {
+  color: #FBBF24 !important; /* amber-400 */
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5), 0 0 20px rgba(251, 191, 36, 0.2);
+  transition: all 0.2s;
+}
+
+.wordActive .letterSpecial {
+  animation: bonusPulse 1s infinite alternate;
+}
+
+@keyframes bonusPulse {
+  0% { text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); transform: scale(1); }
+  100% { text-shadow: 0 0 20px rgba(251, 191, 36, 1); transform: scale(1.1); }
+}
+
+.droppingLetter {
+  position: absolute;
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 800;
+  color: #FBBF24;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.8);
+  pointer-events: none;
+  z-index: 100;
+  animation: dropArc 800ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes dropArc {
+  0% {
+    transform: translate(-50%, -50%) scale(1.5);
+    left: var(--startX);
+    top: var(--startY);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.8) rotate(360deg);
+    left: var(--endX);
+    top: var(--endY);
+    opacity: 0;
+  }
+}
+
+.letterBankContainer {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 20;
+  /* Glassmorphism dark container */
+  background: rgba(4, 8, 20, 0.78);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  border-radius: 16px;
+  padding: 1rem 1.5rem 1.25rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.letterBankTitle {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(6, 182, 212, 0.8);
+  text-transform: uppercase;
+}
+
+.letterBankSlots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bankSlot {
+  width: 3rem;
+  height: 3.5rem;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  color: transparent;
+  transition: all 0.3s;
+}
+
+.bankSlotFilled {
+  border-bottom: 3px solid #FBBF24;
+  color: #FBBF24;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.8), 0 0 4px rgba(251,191,36,0.4);
+  background: rgba(251, 191, 36, 0.12);
+  border-radius: 4px 4px 0 0;
+}
+
+/* ─── Explosions ─────────────────────────────── */
+.explosion {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.explosionChar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #06B6D4;
+  text-shadow: 0 0 20px rgba(6, 182, 212, 0.8);
+  animation: charExplode 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes charExplode {
+  0% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.3) translateY(-30px); opacity: 0; }
+}
+
+.particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background-color: #A855F7;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #A855F7;
+  animation: particleBurst 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes particleBurst {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { 
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ─── EXTRA GUESSING MECHANICS ─────────────────────────────── */
+
+.ikWeetHetBtn {
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: white;
+  border: 2px solid rgba(16, 185, 129, 0.5);
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ikWeetHetBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+  background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+}
+
+.guessingOverlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.guessingModal {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3rem;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transition: all 0.3s;
+}
+
+.guessModalTitle {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  color: white;
+  margin: 0;
+}
+
+.guessModalDesc {
+  color: #94A3B8;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.guessInput {
+  background: rgba(15, 23, 42, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 2.5rem;
+  text-align: center;
+  color: #FBBF24;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  outline: none;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.guessInput:focus {
+  border-color: #06B6D4;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+}
+
+.guessActions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.guessSubmitBtn {
+  padding: 0.75rem 2rem;
+  background: #3B82F6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.guessSubmitBtn:hover {
+  background: #2563EB;
+}
+
+.guessCancelBtn {
+  padding: 0.75rem 2rem;
+  background: transparent;
+  color: #94A3B8;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.guessCancelBtn:hover {
+  background: rgba(255,255,255,0.05);
+  color: white;
+}
+
+/* Guess Feedback Correct */
+.confettiFx {
+  border-color: #FBBF24;
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);
+  animation: confettiBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes confettiBounce {
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.guessFeedbackContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.guessStars {
+  font-size: 4rem;
+  animation: pulseStars 1s infinite alternate;
+}
+
+@keyframes pulseStars {
+  0% { transform: scale(1); filter: drop-shadow(0 0 10px #FBBF24); }
+  100% { transform: scale(1.2); filter: drop-shadow(0 0 30px #FBBF24); }
+}
+
+.guessFeedbackTitleCorrect {
+  color: #FBBF24;
+  font-size: 2.5rem;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  margin: 0;
+  text-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+}
+
+.guessBonusPoints {
+  color: #10B981;
+  font-size: 2rem;
+  font-weight: 800;
+  animation: floatUpFade 2s forwards;
+}
+
+.confettiContainer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+  border-radius: 16px;
+}
+.confettiPiece {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 20px;
+  opacity: 0;
+  animation: confettiFall linear infinite forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(800px) rotate(720deg); opacity: 0; }
+}
+
+.guessPowerupReward {
+  color: #06B6D4;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  animation: pulseStars 1.5s infinite alternate;
+}
+
+/* Guess Feedback Wrong */
+.wrongShakeFx {
+  border-color: #EF4444;
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+  animation: wrongShakeFx 0.4s ease-in-out;
+}
+
+@keyframes wrongShakeFx {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-15px); }
+  40%, 80% { transform: translateX(15px); }
+}
+
+.guessCross {
+  font-size: 4rem;
+}
+
+.guessFeedbackTitleWrong {
+  color: #EF4444;
+  font-size: 1.8rem;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  margin: 0;
+}
+
+.guessPenalty {
+  color: #EF4444;
+  font-size: 2.5rem;
+  font-weight: 800;
+  animation: fadeOutSlow 1.5s forwards;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translateY(20px); }
+  20% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(-10px); }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+
+@keyframes fadeOutSlow {
+  0%, 50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+
+@keyframes particleFly {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(var(--distance));
+    opacity: 0;
+  }
+}
+
+/* ─── Score Popups ───────────────────────────── */
+.scorePopup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #34D399;
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
+  pointer-events: none;
+  z-index: 25;
+  animation: scoreFloat 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scoreFloat {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 50px)) scale(0.8); }
+}
+
+.powerUpPopup {
+  font-size: 2rem !important;
+  color: #FBBF24 !important;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.8) !important;
+  animation: powerUpFloat 1500ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+@keyframes powerUpFloat {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  80% { opacity: 1; transform: translate(-50%, calc(-50% - 20px)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 40px)) scale(0.8); }
+}
+
+/* ─── BIG Typing Display (top, above game lane) ─── */
+.typingDisplay {
+  position: relative;
+  z-index: 20;
+  padding: 0.75rem 1.5rem;
+  text-align: center;
+  background: rgba(8, 12, 20, 0.5);
+  border-bottom: 1px solid rgba(6, 182, 212, 0.06);
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.typingBig {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.08em;
+}
+
+.typingBig span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  font-weight: 800;
+  min-width: 2.5rem;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bigDone {
+  color: #10B981;
+  opacity: 0.35;
+  text-decoration: line-through;
+  text-decoration-color: rgba(16, 185, 129, 0.4);
+  text-decoration-thickness: 3px;
+  transform: scale(0.85);
+}
+
+.bigCurrent {
+  color: white;
+  text-shadow: 0 0 30px rgba(6, 182, 212, 0.6), 0 0 60px rgba(6, 182, 212, 0.2);
+  border-bottom: 4px solid #06B6D4;
+  padding-bottom: 4px;
+  transform: scale(1.1);
+}
+
+.bigPending {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.typingBigWait {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.12);
+  font-style: italic;
+}
+
+/* ─── Lane Guide Lines ───────────────────────── */
+.laneGuide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(6, 182, 212, 0.04);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* ─── Start Screen ───────────────────────────── */
+.startScreen {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.startContent {
+  text-align: center;
+  max-width: 480px;
+  animation: fadeUp 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.startIcon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.startTitle {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #06B6D4, #0EA5E9, #6366F1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.startSubtitle {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.startRules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.ruleItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: left;
+}
+
+.ruleIcon {
+  font-size: 1.125rem;
+  width: 2rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.startBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, #06B6D4, #0EA5E9);
+  color: white;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3), 0 0 0 0 rgba(6, 182, 212, 0);
+  letter-spacing: 0.02em;
+}
+
+.startBtn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 30px rgba(6, 182, 212, 0.4), 0 0 0 4px rgba(6, 182, 212, 0.1);
+}
+
+.startHint {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.15);
+}
+
+.backLink {
+  position: absolute;
+  bottom: 2rem;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.25);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ─── End Screen ─────────────────────────────── */
+.endScreen {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.endContent {
+  text-align: center;
+  max-width: 500px;
+  animation: fadeUp 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.endEmoji {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  animation: floatIcon 2s ease-in-out infinite;
+}
+
+.endTitle {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+
+.endStats {
+  margin-bottom: 2rem;
+}
+
+.endStatMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.endStatValue {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #06B6D4, #6366F1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.endStatLabel {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.endStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.endStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0.75rem 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+
+.endStatNum {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: white;
+}
+
+.endStatDesc {
+  font-size: 0.625rem;
+  color: rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.endActions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.endBtnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: linear-gradient(135deg, #06B6D4, #0EA5E9);
+  color: white;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+}
+
+.endBtnPrimary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(6, 182, 212, 0.4);
+}
+
+.endBtnSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.endBtnSecondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* ─── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+  .hud {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .hudScoreValue {
+    font-size: 1.125rem;
+  }
+
+  .letter {
+    width: 1.25rem;
+    height: 1.75rem;
+    font-size: 1rem;
+  }
+
+  .startTitle {
+    font-size: 2rem;
+  }
+
+  .endStatsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .endStatValue {
+    font-size: 2rem;
+  }
+}
+
+/* =============================================================
+   GAME OVER SCREEN — Immersive Redesign
+   ============================================================= */
+
+/* ── LAYER 1: Gameplay background — visible, lightly frozen ── */
+.goBackground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  /* Light treatment: the world is still here, just paused */
+  filter: blur(2.5px) brightness(0.80) saturate(0.85);
+  transform: scale(1.03); /* hide blur edges */
+}
+
+/* ── LAYER 2: Neon world elements outside the blur ── */
+/* These sit above the blurred background but below the overlay,
+   giving depth/perspective the same visual language as gameplay. */
+.goWorldElements {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Perspective neon grid floor — same as gameplay bgGrid */
+.goGridFloor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55vh;
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(6, 182, 212, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.07) 1px, transparent 1px);
+  transform: perspective(500px) rotateX(60deg) translateY(100px) scale(3);
+  transform-origin: bottom center;
+  /* Slowed down vs gameplay — "frozen" feel */
+  animation: goGridBreathe 12s ease-in-out infinite alternate;
+}
+
+@keyframes goGridBreathe {
+  0%   { opacity: 0.5; }
+  100% { opacity: 0.85; }
+}
+
+/* Horizontal flow lanes — same as gameplay bgFlowLanes */
+.goFlowLanes {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 9vh,
+    rgba(56, 189, 248, 0.04) 9.1vh,
+    rgba(56, 189, 248, 0.04) 9.3vh,
+    transparent 9.4vh,
+    transparent 10vh
+  );
+  mask-image: linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%);
+  opacity: 0.7;
+}
+
+/* Horizon glow — the neon vanishing-point depth marker */
+.goHorizonGlow {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-glow, rgba(6, 182, 212, 0.4)) 30%,
+    var(--accent-glow, rgba(6, 182, 212, 0.65)) 50%,
+    var(--accent-glow, rgba(6, 182, 212, 0.4)) 70%,
+    transparent 100%
+  );
+  filter: blur(3px);
+  animation: goHorizonPulse 4s ease-in-out infinite;
+}
+
+@keyframes goHorizonPulse {
+  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scaleX(0.9); }
+  50%       { opacity: 1;   transform: translate(-50%, -50%) scaleX(1.05); }
+}
+
+/* Scan line — very slow horizontal sweep, "frozen scan" */
+.goScanLine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(6, 182, 212, 0.04) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: goScanSweep 6s linear infinite;
+}
+
+@keyframes goScanSweep {
+  0%   { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── LAYER 3: Vignette — dark EDGES, center stays open ── */
+/* Key difference from before: centre is transparent, not dark */
+.goVignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    /* Edge darkening — leaves 50% centre clear */
+    radial-gradient(
+      ellipse 75% 65% at 50% 48%,
+      transparent 0%,
+      transparent 40%,
+      rgba(4, 8, 18, 0.5) 75%,
+      rgba(4, 8, 18, 0.82) 100%
+    );
+}
+
+/* ── LAYER 4: Ambient dust particles rising from bottom ── */
+.goParticles {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.goParticle {
+  position: absolute;
+  bottom: -6px;
+  border-radius: 50%;
+  background-color: var(--accent, #06B6D4);
+  opacity: 0;
+  box-shadow: 0 0 5px var(--accent, #06B6D4);
+  animation: goParticleFloat linear infinite;
+}
+
+@keyframes goParticleFloat {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  12% { opacity: 0.65; }
+  70% {
+    transform: translateY(-60vh) translateX(8px) scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(-4px) scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* ── LAYER 5: Results card — translucent, embedded ── */
+/* NOTE: less opaque background so the world shows through */
+.goCard {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+  margin: auto;
+  padding: 2.25rem 2rem 1.75rem;
+  /* Translucent dark-glass — world bleeds through */
+  background: rgba(4, 8, 20, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 20px;
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 2px 12px rgba(0, 0, 0, 0.3);
+  animation: goCardIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes goCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Game Over label — muted, secondary to the perf label */
+.goGameOverLabel {
+  font-family: var(--font-heading);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.2);
+  margin-bottom: 0.75rem;
+  animation: goCardIn 700ms 80ms both;
+}
+
+/* ── Performance label ── */
+.goPerfLabel {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+  animation: goCardIn 700ms 130ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.goPerfSublabel {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.32);
+  margin: 0 0 1.5rem;
+  animation: goCardIn 700ms 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Score Hero ── */
+.goScoreBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.75rem;
+}
+
+.goScore {
+  font-family: var(--font-heading);
+  font-size: clamp(3.25rem, 9vw, 5.25rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  animation: goScoreReveal 1000ms 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes goScoreReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+    filter: blur(8px);
+  }
+  65% {
+    transform: scale(1.05);
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.goScoreLabel {
+  margin-top: 0.35rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.2);
+  text-transform: uppercase;
+}
+
+/* ── Stats Grid ── */
+.goStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.625rem;
+  width: 100%;
+  margin-bottom: 1.75rem;
+}
+
+.goStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0.8rem 0.4rem 0.65rem;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  opacity: 0;
+  animation: goStatIn 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes goStatIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.goStatValue {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: white;
+}
+
+.goStatLabel {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.28);
+  text-transform: uppercase;
+}
+
+/* ── Actions ── */
+.goActions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  animation: goCardIn 500ms 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.goBtnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2.25rem;
+  color: white;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.goBtnPrimary:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.goBtnPrimary:active {
+  transform: scale(0.98);
+}
+
+.goBtnSecondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.goBtnSecondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.goHint {
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.12);
+  animation: goCardIn 500ms 1100ms both;
+}
+
+/* Responsive for GO screen */
+@media (max-width: 540px) {
+  .goStatsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .goScore {
+    font-size: 3.5rem;
+  }
+
+  .goCard {
+    padding: 2rem 1.25rem 1.75rem;
+  }
+}
+
+/* =============================================================
+   START SCREEN — Scene-integrated card
+   (background/world/vignette/particles reuse GO classes)
+   ============================================================= */
+
+/* Slightly more vivid than GO frozen background — world is alive */
+.goBackgroundStart {
+  filter: blur(1.5px) brightness(0.88) saturate(0.95) !important;
+}
+
+/* ── Start card ── */
+.startCard {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 90%;
+  max-width: 480px;
+  margin: auto;
+  padding: 2.5rem 2.25rem 2rem;
+  background: rgba(4, 8, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 20px;
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 24px 64px rgba(0, 0, 0, 0.5);
+  animation: goCardIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Title ── */
+.startCardTitle {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.4rem;
+  /* Same gradient as gameplay HUD score */
+  background: linear-gradient(135deg, #06B6D4 0%, #38BDF8 50%, #818CF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.35));
+  animation: goCardIn 700ms 80ms both;
+}
+
+/* ── Subtitle ── */
+.startCardSubtitle {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.38);
+  margin: 0 0 1.75rem;
+  animation: goCardIn 700ms 140ms both;
+}
+
+/* ── Rules grid ── */
+.startRulesGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 1.875rem;
+  animation: goCardIn 700ms 200ms both;
+}
+
+.startRule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.875rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.startRuleIcon {
+  font-size: 1rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.startRuleText {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.52);
+  line-height: 1.4;
+}
+
+/* ── CTA button — strong, glowing ── */
+.startCardBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 220px;
+  padding: 0.9375rem 2.5rem;
+  background: linear-gradient(135deg, #06B6D4, #0EA5E9);
+  color: white;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 24px rgba(6, 182, 212, 0.4),
+    0 0 0 1px rgba(6, 182, 212, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  animation: goCardIn 700ms 300ms both;
+}
+
+.startCardBtn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 8px 32px rgba(6, 182, 212, 0.55),
+    0 0 0 1px rgba(6, 182, 212, 0.4);
+}
+
+.startCardBtn:active {
+  transform: scale(0.975);
+}
+
+/* ── Hint ── */
+.startCardHint {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.625rem;
+  color: rgba(255, 255, 255, 0.12);
+  animation: goCardIn 700ms 450ms both;
+}
+
+/* ── Back link ── */
+.startCardBack {
+  display: block;
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.2);
+  text-decoration: none;
+  transition: color 0.2s;
+  animation: goCardIn 700ms 550ms both;
+}
+
+.startCardBack:hover {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .startCard {
+    padding: 2rem 1.25rem 1.75rem;
+  }
+
+  .startCardTitle {
+    font-size: 2.25rem;
+  }
+}
